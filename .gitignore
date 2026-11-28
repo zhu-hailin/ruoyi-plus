@@ -1,0 +1,7 @@
+
+backend/target/
+**/target/
+frontend/node_modules/
+frontend/dist/
+uploads/
+logs/
