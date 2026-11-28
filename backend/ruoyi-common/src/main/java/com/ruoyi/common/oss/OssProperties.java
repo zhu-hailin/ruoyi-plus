@@ -2,6 +2,7 @@ package com.ruoyi.common.oss;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
+import com.ruoyi.common.config.ConfigSecrets;
 
 /**
  * 阿里云 OSS 配置，对应 ruoyi.oss。
@@ -35,6 +36,18 @@ public class OssProperties
 
     /** 对象目录前缀 */
     private String dir = "";
+
+    /**
+     * 启用阿里云时，占位符和空值都视为未配置。
+     */
+    public void requireComplete()
+    {
+        if (ConfigSecrets.missing(endpoint) || ConfigSecrets.missing(region) || ConfigSecrets.missing(accessKeyId)
+                || ConfigSecrets.missing(accessKeySecret) || ConfigSecrets.missing(bucketName))
+        {
+            throw new IllegalStateException("OSS配置不完整，请检查 ruoyi.oss 的 endpoint、region、密钥和 bucket");
+        }
+    }
 
     public boolean isEnabled()
     {

@@ -38,6 +38,21 @@ public class CacheConstants
     public static final String RATE_LIMIT_KEY = "rate_limit:";
 
     /**
+     * 小程序 access_token。后缀是 appid。
+     */
+    public static final String WECHAT_ACCESS_TOKEN_KEY = "wechat:miniapp:access_token:";
+
+    /**
+     * 小程序 access_token 刷新锁。后缀是 appid。
+     */
+    public static final String WECHAT_ACCESS_TOKEN_LOCK_KEY = "wechat:miniapp:access_token:lock:";
+
+    /**
+     * 微信支付回调随机串，防止签名时间窗内重放。后缀是公钥序列号和 nonce。
+     */
+    public static final String WECHAT_PAY_NONCE_KEY = "wx:pay:nonce:";
+
+    /**
      * 登录账户密码错误次数 redis key
      */
     public static final String PWD_ERR_CNT_KEY = "pwd_err_cnt:";
