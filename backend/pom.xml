@@ -30,6 +30,10 @@
         <velocity.version>2.4.1</velocity.version>
         <jwt.version>0.13.0</jwt.version>
         <springdoc.version>2.10.0</springdoc.version>
+        <aliyun.oss.version>3.18.4</aliyun.oss.version>
+        <jaxb.api.version>2.3.1</jaxb.api.version>
+        <jaxb.activation.version>1.1.1</jaxb.activation.version>
+        <jaxb.runtime.version>2.3.3</jaxb.runtime.version>
     </properties>
 
     <!-- 依赖声明 -->
@@ -112,6 +116,32 @@
                 <groupId>com.alibaba.fastjson2</groupId>
                 <artifactId>fastjson2</artifactId>
                 <version>${fastjson.version}</version>
+            </dependency>
+
+            <!-- 阿里云OSS -->
+            <dependency>
+                <groupId>com.aliyun.oss</groupId>
+                <artifactId>aliyun-sdk-oss</artifactId>
+                <version>${aliyun.oss.version}</version>
+            </dependency>
+
+            <!-- OSS SDK 在 Java 9+ 需要 JAXB -->
+            <dependency>
+                <groupId>javax.xml.bind</groupId>
+                <artifactId>jaxb-api</artifactId>
+                <version>${jaxb.api.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>javax.activation</groupId>
+                <artifactId>activation</artifactId>
+                <version>${jaxb.activation.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.glassfish.jaxb</groupId>
+                <artifactId>jaxb-runtime</artifactId>
+                <version>${jaxb.runtime.version}</version>
             </dependency>
 
             <!-- Token生成与解析-->
@@ -207,6 +237,11 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <version>${spring-boot.version}</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.2</version>
             </plugin>
         </plugins>
     </build>

@@ -7,11 +7,32 @@ ruoyi:
   # 版权年份
   copyrightYear: 2026
   # 文件路径 示例（ Windows配置D:/ruoyi/uploadPath，Linux配置 /home/ruoyi/uploadPath）
-  profile: D:/ruoyi/uploadPath
+  profile: ${RUOYI_UPLOAD_DIR:./uploads}
   # 获取ip地址开关
   addressEnabled: false
   # 验证码类型 math 数字计算 char 字符验证
   captchaType: math
+  # 微信小程序。占位值不能用于真实登录，部署时改为自己的应用配置。
+  wechat:
+    miniapp:
+      appid: ${WECHAT_MINIAPP_APPID:your-miniapp-appid}
+      secret: ${WECHAT_MINIAPP_SECRET:your-miniapp-secret}
+      # 小程序令牌密钥，至少 32 个字符，与后台 token.secret 相互独立
+      jwt-secret: ${WECHAT_MINIAPP_JWT_SECRET:your-miniapp-jwt-secret}
+      # 令牌有效期（分钟）
+      expire-time: ${WECHAT_MINIAPP_EXPIRE_MINUTES:10080}
+  # 阿里云 OSS。enabled 为 false 时文件仍保存在本地 profile 目录。
+  oss:
+    enabled: ${ALIYUN_OSS_ENABLED:false}
+    endpoint: ${ALIYUN_OSS_ENDPOINT:your-oss-endpoint}
+    region: ${ALIYUN_OSS_REGION:your-oss-region}
+    access-key-id: ${ALIYUN_OSS_ACCESS_KEY_ID:your-access-key-id}
+    access-key-secret: ${ALIYUN_OSS_ACCESS_KEY_SECRET:your-access-key-secret}
+    bucket-name: ${ALIYUN_OSS_BUCKET:your-bucket-name}
+    # 自定义访问域名，为空时使用 https://{bucket}.{endpoint-host}
+    domain: ${ALIYUN_OSS_DOMAIN:}
+    # 对象目录前缀
+    dir: ${ALIYUN_OSS_DIR:upload}
 
 # 开发环境配置
 server:
