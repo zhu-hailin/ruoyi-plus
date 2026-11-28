@@ -30,7 +30,8 @@ public class RepeatableFilter implements Filter
     {
         ServletRequest requestWrapper = null;
         if (request instanceof HttpServletRequest
-                && StringUtils.startsWithIgnoreCase(request.getContentType(), MediaType.APPLICATION_JSON_VALUE))
+                && StringUtils.startsWithIgnoreCase(request.getContentType(), MediaType.APPLICATION_JSON_VALUE)
+                && !isRawBody((HttpServletRequest) request))
         {
             requestWrapper = new RepeatedlyRequestWrapper((HttpServletRequest) request, response);
         }
@@ -42,6 +43,15 @@ public class RepeatableFilter implements Filter
         {
             chain.doFilter(requestWrapper, response);
         }
+    }
+
+    /**
+     * 支付回调要按原始报文验签。按行读取会丢掉换行，导致签名不一致。
+     */
+    private boolean isRawBody(HttpServletRequest request)
+    {
+        String path = request.getServletPath();
+        return "/wx/pay/notify".equals(path) || "/wx/pay/refund/notify".equals(path);
     }
 
     @Override

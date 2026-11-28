@@ -40,7 +40,7 @@ public class WxUserAuthInterceptor implements HandlerInterceptor
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws IOException
     {
-        if ("POST".equalsIgnoreCase(request.getMethod()) && "/wx/login".equals(request.getServletPath()))
+        if (isOpen(request))
         {
             return true;
         }
@@ -62,6 +62,19 @@ public class WxUserAuthInterceptor implements HandlerInterceptor
             int status = e.getCode() != null ? e.getCode() : HttpStatus.UNAUTHORIZED.value();
             return reject(response, status, e.getMessage());
         }
+    }
+
+    /**
+     * 登录和微信支付回调没有小程序令牌。回调在验签通过前不能进入业务处理。
+     */
+    private boolean isOpen(HttpServletRequest request)
+    {
+        if (!"POST".equalsIgnoreCase(request.getMethod()))
+        {
+            return false;
+        }
+        String path = request.getServletPath();
+        return "/wx/login".equals(path) || "/wx/pay/notify".equals(path) || "/wx/pay/refund/notify".equals(path);
     }
 
     private boolean reject(HttpServletResponse response, int status, String message) throws IOException

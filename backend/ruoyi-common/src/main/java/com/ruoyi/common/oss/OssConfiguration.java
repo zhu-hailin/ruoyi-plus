@@ -1,13 +1,12 @@
 package com.ruoyi.common.oss;
 
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Conditional;
 import org.springframework.context.annotation.Configuration;
 import com.aliyun.oss.OSS;
 import com.aliyun.oss.OSSClientBuilder;
 import com.aliyun.oss.common.auth.DefaultCredentialProvider;
-import com.ruoyi.common.exception.ServiceException;
-import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.storage.OnAliyunStorageCondition;
 
 /**
  * 启用 OSS 时创建客户端。配置不完整则启动失败，避免上传时才发现。
@@ -15,18 +14,13 @@ import com.ruoyi.common.utils.StringUtils;
  * @author ruoyi
  */
 @Configuration
-@ConditionalOnProperty(prefix = "ruoyi.oss", name = "enabled", havingValue = "true")
 public class OssConfiguration
 {
     @Bean(destroyMethod = "shutdown")
+    @Conditional(OnAliyunStorageCondition.class)
     public OSS ossClient(OssProperties properties)
     {
-        if (StringUtils.isEmpty(properties.getEndpoint()) || StringUtils.isEmpty(properties.getRegion())
-                || StringUtils.isEmpty(properties.getAccessKeyId()) || StringUtils.isEmpty(properties.getAccessKeySecret())
-                || StringUtils.isEmpty(properties.getBucketName()))
-        {
-            throw new ServiceException("OSS配置不完整，请检查 ruoyi.oss 的 endpoint、region、密钥和 bucket");
-        }
+        properties.requireComplete();
         return OSSClientBuilder.create()
                 .endpoint(properties.getEndpoint())
                 .region(properties.getRegion())
@@ -35,6 +29,7 @@ public class OssConfiguration
     }
 
     @Bean
+    @Conditional(OnAliyunStorageCondition.class)
     public OssTemplate ossTemplate(OSS ossClient, OssProperties properties)
     {
         return new OssTemplate(ossClient, properties);

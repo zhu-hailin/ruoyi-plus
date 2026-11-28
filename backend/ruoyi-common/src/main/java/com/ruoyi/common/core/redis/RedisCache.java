@@ -50,6 +50,25 @@ public class RedisCache
     }
 
     /**
+     * 缓存对象并设置过期时间。
+     */
+    public <T> void setCacheObject(final String key, final T value, final long timeout, final TimeUnit timeUnit)
+    {
+        redisTemplate.opsForValue().set(key, value, timeout, timeUnit);
+    }
+
+    /**
+     * 仅在键不存在时写入。用于回调去重和令牌刷新锁。
+     *
+     * @return true 表示本次写入成功
+     */
+    public boolean setCacheObjectIfAbsent(final String key, final Object value, final long timeout, final TimeUnit timeUnit)
+    {
+        Boolean success = redisTemplate.opsForValue().setIfAbsent(key, value, timeout, timeUnit);
+        return Boolean.TRUE.equals(success);
+    }
+
+    /**
      * 设置有效时间
      *
      * @param key Redis键
