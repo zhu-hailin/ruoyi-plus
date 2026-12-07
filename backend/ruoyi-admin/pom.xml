@@ -42,6 +42,12 @@
             <artifactId>ruoyi-framework</artifactId>
         </dependency>
 
+        <!-- 外卖与堂食业务 -->
+        <dependency>
+            <groupId>com.ruoyi</groupId>
+            <artifactId>biz</artifactId>
+        </dependency>
+
         <!-- 定时任务-->
         <dependency>
             <groupId>com.ruoyi</groupId>
