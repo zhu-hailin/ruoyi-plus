@@ -14,6 +14,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.framework.config.WxWebSocketConfig;
 import com.ruoyi.framework.web.service.TokenService;
 
 /**
@@ -22,25 +23,21 @@ import com.ruoyi.framework.web.service.TokenService;
  * @author ruoyi
  */
 @Component
-public class JwtAuthenticationTokenFilter extends OncePerRequestFilter
-{
+public class JwtAuthenticationTokenFilter extends OncePerRequestFilter {
     @Autowired
     private TokenService tokenService;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
-            throws ServletException, IOException
-    {
-        // 小程序令牌只由微信拦截器校验，不进入后台 SecurityContext。
-        String uri = request.getRequestURI();
-        if (uri.startsWith("/wx/"))
-        {
+            throws ServletException, IOException {
+        // 小程序令牌由自身的 HTTP 拦截器或 WebSocket 握手校验。
+        String path = request.getServletPath();
+        if (path.startsWith("/wx/") || WxWebSocketConfig.PATH.equals(path)) {
             chain.doFilter(request, response);
             return;
         }
         LoginUser loginUser = tokenService.getLoginUser(request);
-        if (StringUtils.isNotNull(loginUser) && StringUtils.isNull(SecurityUtils.getAuthentication()))
-        {
+        if (StringUtils.isNotNull(loginUser) && StringUtils.isNull(SecurityUtils.getAuthentication())) {
             tokenService.verifyToken(loginUser);
             UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(loginUser, null, loginUser.getAuthorities());
             authenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));

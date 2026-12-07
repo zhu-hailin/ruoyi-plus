@@ -4,13 +4,12 @@ import java.io.IOException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
-import org.springframework.web.servlet.HandlerInterceptor;
+import org.springframework.web.servlet.AsyncHandlerInterceptor;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ruoyi.common.constant.Constants;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.exception.ServiceException;
-import com.ruoyi.common.wechat.WxMiniProgramTokenService;
-import com.ruoyi.system.service.ISysWxUserService;
+import com.ruoyi.common.wechat.WxUserContext;
+import com.ruoyi.framework.security.WxUserAuthentication;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -20,68 +19,62 @@ import jakarta.servlet.http.HttpServletResponse;
  * @author ruoyi
  */
 @Component
-public class WxUserAuthInterceptor implements HandlerInterceptor
-{
-    public static final String CURRENT_USER = "wx.currentUser";
-
-    private final WxMiniProgramTokenService tokenService;
-
-    private final ISysWxUserService wxUserService;
-
+public class WxUserAuthInterceptor implements AsyncHandlerInterceptor {
+    private final WxUserAuthentication authentication;
     private final ObjectMapper objectMapper;
 
-    public WxUserAuthInterceptor(WxMiniProgramTokenService tokenService, ISysWxUserService wxUserService, ObjectMapper objectMapper)
-    {
-        this.tokenService = tokenService;
-        this.wxUserService = wxUserService;
+    /**
+     * 注入鉴权逻辑和响应序列化器。
+     *
+     * @param authentication 小程序鉴权
+     * @param objectMapper JSON 序列化器
+     */
+    public WxUserAuthInterceptor(WxUserAuthentication authentication, ObjectMapper objectMapper) {
+        this.authentication = authentication;
         this.objectMapper = objectMapper;
     }
 
+    /** {@inheritDoc} */
     @Override
-    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws IOException
-    {
-        if (isOpen(request))
-        {
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws IOException {
+        if (isOpen(request)) {
             return true;
         }
-        String authorization = request.getHeader(HttpHeaders.AUTHORIZATION);
-        String prefix = Constants.TOKEN_PREFIX;
-        if (authorization == null || !authorization.regionMatches(true, 0, prefix, 0, prefix.length())
-                || authorization.length() == prefix.length())
-        {
-            return reject(response, HttpStatus.UNAUTHORIZED.value(), "请先登录");
-        }
-        try
-        {
-            long userId = tokenService.parseUserId(authorization.substring(prefix.length()).trim());
-            request.setAttribute(CURRENT_USER, wxUserService.getEnabledUser(userId));
+        try {
+            WxUserContext.setCurrentUser(authentication.authenticate(request.getHeader(HttpHeaders.AUTHORIZATION)));
             return true;
-        }
-        catch (ServiceException e)
-        {
+        } catch (ServiceException e) {
             int status = e.getCode() != null ? e.getCode() : HttpStatus.UNAUTHORIZED.value();
             return reject(response, status, e.getMessage());
         }
     }
 
+    /** {@inheritDoc} */
+    @Override
+    public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) {
+        WxUserContext.clear();
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public void afterConcurrentHandlingStarted(HttpServletRequest request, HttpServletResponse response, Object handler) {
+        WxUserContext.clear();
+    }
+
     /**
      * 登录和微信支付回调没有小程序令牌。回调在验签通过前不能进入业务处理。
      */
-    private boolean isOpen(HttpServletRequest request)
-    {
-        if (!"POST".equalsIgnoreCase(request.getMethod()))
-        {
+    private boolean isOpen(HttpServletRequest request) {
+        if (!"POST".equalsIgnoreCase(request.getMethod())) {
             return false;
         }
         String path = request.getServletPath();
         return "/wx/login".equals(path) || "/wx/pay/notify".equals(path) || "/wx/pay/refund/notify".equals(path);
     }
 
-    private boolean reject(HttpServletResponse response, int status, String message) throws IOException
-    {
+    private boolean reject(HttpServletResponse response, int status, String message) throws IOException {
         response.setStatus(status);
-        if (status == HttpStatus.UNAUTHORIZED.value())
-        {
+        if (status == HttpStatus.UNAUTHORIZED.value()) {
             response.setHeader(HttpHeaders.WWW_AUTHENTICATE, "Bearer");
         }
         response.setContentType("application/json;charset=UTF-8");
