@@ -6,4 +6,4 @@
 
 版权与许可见 [LICENSE](LICENSE)（MIT，Copyright (c) 2018 RuoYi）。
 
-进入前端目录，运行 `npm install` 安装依赖，运行 `npm run dev` 启动开发服务。项目说明见 [项目文档](../docs/单商户外卖文档.md)。
+安装与启动见仓库根目录 [README](../README.md)。

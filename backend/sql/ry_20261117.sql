@@ -741,11 +741,10 @@ create table sys_wx_user (
   unique key uk_sys_wx_user_unionid (unionid)
 ) engine=innodb comment = '微信小程序用户';
 
--- 微信支付订单。biz_order_id 逻辑关联 biz_order.order_id，wx_user_id 逻辑关联 sys_wx_user.user_id。
+-- 微信支付订单。wx_user_id 逻辑关联 sys_wx_user.user_id，不建物理外键。
 drop table if exists wx_pay_order;
 create table wx_pay_order (
   order_id          bigint(20)      not null auto_increment    comment '订单ID',
-  biz_order_id      bigint          default null               comment '业务订单ID，逻辑关联 biz_order.order_id',
   out_trade_no      varchar(32)     not null                   comment '商户订单号',
   transaction_id    varchar(32)     default null               comment '微信支付订单号',
   wx_user_id        bigint(20)      not null                   comment '小程序用户ID',
@@ -764,8 +763,7 @@ create table wx_pay_order (
   update_time       datetime                                   comment '更新时间',
   primary key (order_id),
   unique key uk_wx_pay_order_out_trade_no (out_trade_no),
-  unique key uk_wx_pay_order_transaction_id (transaction_id),
-  key idx_wx_pay_order_biz_order_id (biz_order_id)
+  unique key uk_wx_pay_order_transaction_id (transaction_id)
 ) engine=innodb comment = '微信支付订单';
 
 -- 微信支付退款。out_trade_no 逻辑关联 wx_pay_order.out_trade_no，不建物理外键。
