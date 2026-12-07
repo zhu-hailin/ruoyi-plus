@@ -1,0 +1,80 @@
+graph LR
+    subgraph catalog["商户、菜品和套餐"]
+        direction TB
+        account["若依后台账号<br/>sys_user"]
+        merchant["商户<br/>biz_merchant"]
+        binding["后台账号绑定<br/>biz_merchant_admin"]
+        category["菜品分类<br/>biz_dish_category"]
+        dish["菜品<br/>biz_dish"]
+        spec["菜品规格<br/>biz_dish_spec"]
+        combo["套餐<br/>biz_combo"]
+        comboGroup["套餐组合<br/>biz_combo_group"]
+        comboItem["组合菜品<br/>biz_combo_group_item"]
+
+        account -.->|"0..N 条绑定"| binding
+        merchant -->|"0..1 条绑定"| binding
+        merchant -->|"0..N 个分类"| category
+        merchant -->|"0..N 道菜品"| dish
+        dish -->|"0..1 个本店分类"| category
+        dish -->|"0..N 个规格"| spec
+        merchant -->|"0..N 个套餐"| combo
+        combo -->|"0..N 个组合"| comboGroup
+        comboGroup -->|"0..N 个菜品选项"| comboItem
+        comboItem -->|"关联菜品"| dish
+    end
+
+    subgraph payment["微信用户和支付"]
+        direction TB
+        customer["微信用户<br/>sys_wx_user"]
+        wxIdentity["微信登录身份<br/>sys_wx_user_identity"]
+        payOrder["微信支付单<br/>wx_pay_order"]
+        refund["退款单<br/>wx_pay_refund"]
+        notice["通知记录<br/>wx_pay_notify"]
+
+        customer -->|"小程序登录身份"| wxIdentity
+        customer -.->|"0..N 张支付单"| payOrder
+        payOrder -.->|"0..N 张退款单"| refund
+        payOrder -.->|"可关联多条通知"| notice
+    end
+
+    address["收货地址<br/>biz_user_address"]
+    merchant -->|"本店地址"| address
+    customer -.->|"顾客地址"| address
+
+    cartItem["购物车明细<br/>biz_cart_item"]
+    merchant -->|"本店购物车"| cartItem
+    customer -.->|"顾客购物车"| cartItem
+    dish -.->|"加购菜品"| cartItem
+    spec -.->|"已选规格"| cartItem
+    combo -.->|"加购套餐"| cartItem
+
+    order["业务订单<br/>biz_order"]
+    payOrder -.->|"所属业务订单（可空）"| order
+    orderItem["订单明细<br/>biz_order_item"]
+    orderDelivery["订单配送<br/>biz_order_delivery"]
+    merchant -.->|"下单商户"| order
+    customer -.->|"下单顾客"| order
+    customer -.->|"配送骑手账号（预留）"| order
+    order -->|"订单明细"| orderItem
+    order -->|"外卖配送记录"| orderDelivery
+    orderItem -.->|"套餐父子明细"| orderItem
+    dish -.->|"原菜品"| orderItem
+    spec -.->|"原规格"| orderItem
+    combo -.->|"原套餐"| orderItem
+    comboGroup -.->|"原组合"| orderItem
+
+    click merchant href "商户/商户摊位表.md"
+    click binding href "商户/商户后台账号绑定表.md"
+    click category href "菜品/菜品分类表.md"
+    click dish href "菜品/菜品表.md"
+    click spec href "菜品/菜品规格表.md"
+    click combo href "套餐/套餐表.md"
+    click comboGroup href "套餐/套餐组合表.md"
+    click comboItem href "套餐/套餐组合菜品表.md"
+    click address href "用户/收货地址表.md"
+    click cartItem href "用户/购物车明细表.md"
+    click order href "订单/订单主表.md"
+    click wxIdentity href "用户/微信用户身份映射表.md"
+    click payOrder href "订单/微信支付单表.md"
+    click orderItem href "订单/订单明细表.md"
+    click orderDelivery href "订单/订单配送表.md"
